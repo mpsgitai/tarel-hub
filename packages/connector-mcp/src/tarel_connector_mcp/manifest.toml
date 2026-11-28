@@ -1,0 +1,11 @@
+[connector]
+contract_version = 1
+name = "mcp"
+version = "0.0.1"
+source_type = "mcp"
+entrypoint = "tarel_connector_mcp.connector:create_connector"
+extra = "mcp"
+capabilities = ["probe", "discover_catalog", "sample_rows", "profile_object"]
+dependencies = ["mcp"]
+permissions = ["read"]
+dialect = "mcp"

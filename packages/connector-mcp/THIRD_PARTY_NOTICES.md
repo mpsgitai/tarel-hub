@@ -1,0 +1,1 @@
+Host: tarel>=0.0.6,<0.1 (MIT). Client SDK: mcp>=1.10,<3 (MIT), https://pypi.org/project/mcp/. Optional YAML parser: PyYAML>=6,<7 (MIT). Installed separately from the configured index; no third-party code is vendored in this package.
