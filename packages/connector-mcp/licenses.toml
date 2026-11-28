@@ -1,0 +1,26 @@
+[[dependency]]
+name = "tarel"
+requirement = "tarel>=0.0.6,<0.1"
+spdx = "MIT"
+source = "https://github.com/mpsgitai/tarel"
+verified_version = "0.0.6"
+verified_on = "2026-11-28"
+evidence = "license field and LICENSE in the host repository"
+
+[[dependency]]
+name = "mcp"
+requirement = "mcp>=1.10,<3"
+spdx = "MIT"
+source = "https://pypi.org/project/mcp/"
+verified_version = "2.3.0"
+verified_on = "2026-11-28"
+evidence = "Published wheel metadata license field (MIT)"
+
+[[dependency]]
+name = "PyYAML"
+requirement = "PyYAML>=6,<7"
+spdx = "MIT"
+source = "https://pypi.org/project/PyYAML/"
+verified_version = "6.0.4"
+verified_on = "2026-11-28"
+evidence = "Published wheel metadata license field (MIT)"

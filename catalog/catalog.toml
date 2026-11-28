@@ -172,3 +172,20 @@ license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
 origin = "original Hub adapter"
 install = "uv pip install \"git+https://github.com/mpsgitai/tarel-hub.git#subdirectory=packages/connector-mongodb\""
 real_source_evidence = "MongoDB 8.0 container fixture; URL auth only"
+
+[[extension]]
+id = "connector-mcp"
+capabilities = ["connector"]
+status = "experimental"
+package = "tarel-connector-mcp"
+import_name = "tarel_connector_mcp"
+path = "packages/connector-mcp"
+entry_point = { group = "tarel.connectors", name = "mcp" }
+host_contract = "connector.v1"
+host_versions = "tarel>=0.0.6,<0.1"
+dependencies = ["mcp>=1.10,<3"]
+native_requirements = []
+license = "MIT (adapter); MCP SDK license (MIT): see package THIRD_PARTY_NOTICES.md"
+origin = "written in this repository"
+install = "uv pip install \"git+https://github.com/mpsgitai/tarel-hub.git#subdirectory=packages/connector-mcp\""
+real_source_evidence = "Local stdio read-only SQLite MCP server E2E (probe, discover_catalog, sample_rows, profile_object) + allowlist and fail-closed unit suite"
