@@ -84,6 +84,54 @@ def test_allowlist_enforcement_fail_closed() -> None:
         )
     assert exc_info2.value.code == "tool_not_allowlisted"
 
+    # Non-boolean allow_sample / allow_profile (e.g. string "false") -> rejected
+    for flag_name in ("allow_sample", "allow_profile"):
+        with pytest.raises(ConnectorFailure) as exc_bool:
+            parse_mcp_connector_config(
+                {
+                    "server_name": "test-mcp",
+                    "transport": "stdio",
+                    "command": "echo",
+                    "allowed_tools": ["list_tables"],
+                    "tools": {"discover_catalog": "list_tables"},
+                    flag_name: "false",
+                }
+            )
+        assert exc_bool.value.code == "invalid_config"
+
+
+def test_streamable_http_kwargs_adaptation() -> None:
+    import asyncio
+    from contextlib import AsyncExitStack
+
+    from tarel_connector_mcp.client import _build_streamable_http_kwargs
+
+    cfg_no_headers = parse_mcp_connector_config(
+        {
+            "server_name": "http-mcp",
+            "transport": "streamable-http",
+            "url": "http://127.0.0.1:8770/mcp",
+            "allowed_tools": ["discover"],
+            "tools": {"discover_catalog": "discover"},
+        }
+    )
+
+    def _modern_fn(url: str, *, http_client: Any = None) -> Any:
+        del url, http_client
+
+    def _legacy_fn(url: str, *, headers: dict[str, str] | None = None) -> Any:
+        del url, headers
+
+    async def _check() -> tuple[dict[str, Any], dict[str, Any]]:
+        async with AsyncExitStack() as stack:
+            modern = await _build_streamable_http_kwargs(_modern_fn, cfg_no_headers, stack)
+            legacy = await _build_streamable_http_kwargs(_legacy_fn, cfg_no_headers, stack)
+            return modern, legacy
+
+    modern_kw, legacy_kw = asyncio.run(_check())
+    assert modern_kw == {}
+    assert legacy_kw == {"headers": None}
+
 
 def test_deterministic_normalization_and_provenance(tmp_path: Path) -> None:
     cfg_path = _write_json_config(

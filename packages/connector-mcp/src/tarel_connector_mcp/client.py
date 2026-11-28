@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import inspect
 import json
+from contextlib import AsyncExitStack
 from typing import Any, Protocol
 
 from tarel.connectors.contracts import ConnectorFailure
@@ -75,7 +77,7 @@ class DefaultMcpToolCaller:
                 result = await session.call_tool(tool_name, arguments)
                 return _extract_json_payload(result, config.server_name, tool_name)
 
-        # streamable-http transport (supports both mcp 1.x and 2.x function names)
+        # streamable-http transport (adapts to mcp 1.x `headers` and 1.20+/2.x `http_client`)
         http_mod = importlib.import_module("mcp.client.streamable_http")
         http_client_fn = getattr(http_mod, "streamable_http_client", None) or getattr(
             http_mod, "streamablehttp_client", None
@@ -87,16 +89,38 @@ class DefaultMcpToolCaller:
             )
 
         assert config.endpoint_url is not None
-        async with (
-            http_client_fn(
-                config.endpoint_url,
-                headers=config.headers or None,
-            ) as (read, write, _),
-            ClientSession(read, write) as session,
-        ):
+        async with AsyncExitStack() as stack:
+            transport_kwargs = await _build_streamable_http_kwargs(
+                http_client_fn, config, stack
+            )
+            transport_tuple = await stack.enter_async_context(
+                http_client_fn(config.endpoint_url, **transport_kwargs)
+            )
+            read, write = transport_tuple[0], transport_tuple[1]
+            session = await stack.enter_async_context(ClientSession(read, write))
             await session.initialize()
             result = await session.call_tool(tool_name, arguments)
             return _extract_json_payload(result, config.server_name, tool_name)
+
+
+async def _build_streamable_http_kwargs(
+    http_client_fn: Any,
+    config: McpConnectorConfig,
+    stack: AsyncExitStack,
+) -> dict[str, Any]:
+    """Adapt keyword arguments to the installed MCP SDK's streamable-HTTP signature."""
+    params = inspect.signature(http_client_fn).parameters
+    if "headers" in params:
+        return {"headers": config.headers or None}
+    if "http_client" in params and config.headers:
+        httpx_mod = importlib.import_module("httpx")
+        async_client = httpx_mod.AsyncClient(
+            headers=config.headers,
+            timeout=config.timeout_seconds,
+        )
+        await stack.enter_async_context(async_client)
+        return {"http_client": async_client}
+    return {}
 
 
 def _extract_json_payload(result: Any, server_name: str, tool_name: str) -> dict[str, Any]:

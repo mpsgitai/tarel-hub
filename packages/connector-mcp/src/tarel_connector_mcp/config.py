@@ -177,8 +177,8 @@ def parse_mcp_connector_config(raw_data: dict[str, Any]) -> McpConnectorConfig:
     sample_tool = _parse_tool_spec(tools_section.get("sample_rows"), "tools.sample_rows")
     profile_tool = _parse_tool_spec(tools_section.get("profile_object"), "tools.profile_object")
 
-    allow_sample = bool(raw_data.get("allow_sample", False))
-    allow_profile = bool(raw_data.get("allow_profile", False))
+    allow_sample = _opt_bool(raw_data.get("allow_sample"), "allow_sample", default=False)
+    allow_profile = _opt_bool(raw_data.get("allow_profile"), "allow_profile", default=False)
 
     # Validate every configured tool against the explicit allowlist up front (fail-closed).
     for spec in (discover_tool, probe_tool, sample_tool, profile_tool):
@@ -322,3 +322,14 @@ def _opt_str(value: Any) -> str | None:
     if not isinstance(value, str):
         raise ConnectorFailure("invalid_config", "Optional string field must be a string.")
     return value.strip() or None
+
+
+def _opt_bool(value: Any, field_name: str, *, default: bool) -> bool:
+    if value is None:
+        return default
+    if not isinstance(value, bool):
+        raise ConnectorFailure(
+            "invalid_config",
+            f"MCP config field `{field_name}` must be a boolean (true or false).",
+        )
+    return value
