@@ -133,32 +133,32 @@ def _extract_json_payload(result: Any, server_name: str, tool_name: str) -> dict
 
     structured = getattr(result, "structuredContent", None)
     if isinstance(structured, dict):
-        return structured
-
-    content = getattr(result, "content", None) or []
-    text_chunks = [
-        text
-        for item in content
-        if isinstance((text := getattr(item, "text", None)), str) and text.strip()
-    ]
-    if not text_chunks:
-        raise ConnectorFailure(
-            "invalid_payload",
-            f"MCP server `{server_name}` tool `{tool_name}` returned empty content.",
-        )
-    joined = "\n".join(text_chunks)
-    try:
-        parsed = json.loads(joined)
-    except json.JSONDecodeError as exc:
-        raise ConnectorFailure(
-            "invalid_payload",
-            f"MCP server `{server_name}` tool `{tool_name}` returned non-JSON payload.",
-        ) from exc
-    if not isinstance(parsed, dict):
-        raise ConnectorFailure(
-            "invalid_payload",
-            f"MCP server `{server_name}` tool `{tool_name}` must return a JSON object.",
-        )
+        parsed = structured
+    else:
+        content = getattr(result, "content", None) or []
+        text_chunks = [
+            text
+            for item in content
+            if isinstance((text := getattr(item, "text", None)), str) and text.strip()
+        ]
+        if not text_chunks:
+            raise ConnectorFailure(
+                "invalid_payload",
+                f"MCP server `{server_name}` tool `{tool_name}` returned empty content.",
+            )
+        joined = "\n".join(text_chunks)
+        try:
+            parsed = json.loads(joined)
+        except json.JSONDecodeError as exc:
+            raise ConnectorFailure(
+                "invalid_payload",
+                f"MCP server `{server_name}` tool `{tool_name}` returned non-JSON payload.",
+            ) from exc
+        if not isinstance(parsed, dict):
+            raise ConnectorFailure(
+                "invalid_payload",
+                f"MCP server `{server_name}` tool `{tool_name}` must return a JSON object.",
+            )
     if parsed.get("status") == "error":
         raise ConnectorFailure(
             "mcp_tool_error",

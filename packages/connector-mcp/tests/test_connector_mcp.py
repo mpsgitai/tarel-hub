@@ -133,6 +133,72 @@ def test_streamable_http_kwargs_adaptation() -> None:
     assert legacy_kw == {"headers": None}
 
 
+def test_composite_pk_order_relationship_scoping_and_structured_error(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from tarel_connector_mcp.client import _extract_json_payload
+
+    # 1. Structured error payload must fail closed identically to text JSON
+    err_result = SimpleNamespace(
+        isError=False,
+        structuredContent={"status": "error", "code": "partial", "objects": [{"name": "x"}]},
+        content=[],
+    )
+    with pytest.raises(ConnectorFailure) as exc_err:
+        _extract_json_payload(err_result, "srv", "discover")
+    assert exc_err.value.code == "mcp_tool_error"
+
+    # 2. Composite PK order preserved & out-of-scope relationships filtered out
+    cfg_path = _write_json_config(
+        tmp_path / "scope.json",
+        {
+            "server_name": "scoped-mcp",
+            "transport": "stdio",
+            "command": "mock",
+            "allowed_tools": ["discover"],
+            "tools": {"discover_catalog": "discover"},
+        },
+    )
+    caller = _FakeToolCaller(
+        {
+            "discover": {
+                "objects": [
+                    {
+                        "namespace": "one",
+                        "name": "t_one",
+                        "primary_key": ["z_col", "a_col"],
+                        "fields": [
+                            {"name": "a_col", "data_type": "INT", "nullable": False},
+                            {"name": "z_col", "data_type": "INT", "nullable": False},
+                        ],
+                    },
+                    {
+                        "namespace": "two",
+                        "name": "t_two",
+                        "fields": [{"name": "id", "data_type": "INT", "nullable": False}],
+                    },
+                ],
+                "relationships": [
+                    {
+                        "name": "rel_out_of_scope",
+                        "from_namespace": "two",
+                        "from_object": "t_two",
+                        "from_fields": ["id"],
+                        "to_namespace": "two",
+                        "to_object": "t_two",
+                        "to_fields": ["id"],
+                    }
+                ],
+            }
+        }
+    )
+    connector = McpConnector(load_manifest("mcp"), caller=caller)
+    catalog = connector.discover_catalog(CatalogRequest(url=cfg_path, namespace="one"))
+    assert len(catalog.objects) == 1
+    assert catalog.objects[0].primary_key == ("z_col", "a_col")
+    assert catalog.relationships == ()
+
+
 def test_deterministic_normalization_and_provenance(tmp_path: Path) -> None:
     cfg_path = _write_json_config(
         tmp_path / "mcp-source.json",

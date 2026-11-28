@@ -294,7 +294,8 @@ def normalize_catalog_payload(
                 "invalid_payload",
                 f"MCP object `{namespace}.{name}` has invalid `{mapping.primary_key_field}`.",
             )
-        pk_set = {k.strip() for k in raw_pk}
+        pk_order = list(dict.fromkeys(k.strip() for k in raw_pk))
+        pk_set = set(pk_order)
 
         raw_fields = raw_obj.get(mapping.fields_field)
         if not isinstance(raw_fields, list) or not raw_fields:
@@ -318,8 +319,9 @@ def normalize_catalog_payload(
             col_type = _opt_str(raw_field.get(mapping.column_type_field)) or "unknown"
             nullable = bool(raw_field.get(mapping.nullable_field, True))
             is_pk = bool(raw_field.get(mapping.column_pk_field, False)) or col_name in pk_set
-            if is_pk:
+            if is_pk and col_name not in pk_set:
                 pk_set.add(col_name)
+                pk_order.append(col_name)
             col_desc = _opt_str(raw_field.get(mapping.column_description_field))
             fields.append(
                 CatalogField(
@@ -341,7 +343,7 @@ def normalize_catalog_payload(
                 kind=kind,
                 fields=tuple(fields),
                 description=full_desc,
-                primary_key=tuple(sorted(pk_set)),
+                primary_key=tuple(pk_order),
             )
         )
 
@@ -353,6 +355,7 @@ def normalize_catalog_payload(
 
     # Deterministic sort by (namespace, name)
     normalized_objects.sort(key=lambda obj: (obj.namespace, obj.name))
+    retained_objects = {(obj.namespace, obj.name) for obj in normalized_objects}
 
     raw_rels = _lookup_path(payload, mapping.relationships_path) or []
     if not isinstance(raw_rels, list):
@@ -367,14 +370,20 @@ def normalize_catalog_payload(
                 "invalid_payload",
                 f"MCP relationship at index {idx} must be a JSON object.",
             )
+        from_ns = _opt_str(rel.get("from_namespace")) or mapping.default_namespace
+        from_obj = _req_field_str(rel, "from_object", f"relationship[{idx}]")
+        to_ns = _opt_str(rel.get("to_namespace")) or mapping.default_namespace
+        to_obj = _req_field_str(rel, "to_object", f"relationship[{idx}]")
+        if (from_ns, from_obj) not in retained_objects or (to_ns, to_obj) not in retained_objects:
+            continue
         relationships.append(
             CatalogRelationship(
                 name=_opt_str(rel.get("name")) or f"mcp_rel_{idx + 1}",
-                from_namespace=_opt_str(rel.get("from_namespace")) or mapping.default_namespace,
-                from_object=_req_field_str(rel, "from_object", f"relationship[{idx}]"),
+                from_namespace=from_ns,
+                from_object=from_obj,
                 from_fields=_req_str_tuple(rel, "from_fields", f"relationship[{idx}]"),
-                to_namespace=_opt_str(rel.get("to_namespace")) or mapping.default_namespace,
-                to_object=_req_field_str(rel, "to_object", f"relationship[{idx}]"),
+                to_namespace=to_ns,
+                to_object=to_obj,
                 to_fields=_req_str_tuple(rel, "to_fields", f"relationship[{idx}]"),
                 kind=_opt_str(rel.get("kind")) or "foreign_key",
             )
