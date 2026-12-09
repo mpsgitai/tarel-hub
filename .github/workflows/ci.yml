@@ -26,7 +26,7 @@ jobs:
       - name: Install tooling and public TAREL host
         run: |
           python -m pip install -r requirements-dev.txt build
-          python -m pip install "tarel>=0.0.6,<0.1" || python -m pip install "git+https://github.com/mpsgitai/tarel.git@master"
+          python -m pip install "git+https://github.com/mpsgitai/tarel.git@master"
       - name: Lint
         run: ruff check .
       - name: Validate catalog and licenses

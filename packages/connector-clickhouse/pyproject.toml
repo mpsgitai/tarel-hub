@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tarel-connector-clickhouse"
-version = "0.0.1"
+version = "0.0.2"
 description = "Read-only ClickHouse metadata connector for TAREL."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,9 @@ dependencies = [
 Homepage = "https://github.com/mpsgitai/tarel-hub"
 Repository = "https://github.com/mpsgitai/tarel-hub"
 Issues = "https://github.com/mpsgitai/tarel-hub/issues"
+
+[project.scripts]
+tarel-mcp-clickhouse = "tarel_connector_clickhouse.server:main"
 
 [project.entry-points."tarel.connectors"]
 clickhouse = "tarel_connector_clickhouse.connector:create_connector"

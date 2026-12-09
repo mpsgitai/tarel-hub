@@ -104,8 +104,43 @@ def test_two_plugins_with_one_name_are_refused_as_ambiguous(tmp_path):
 
 
 def test_an_unknown_contract_version_is_refused(tmp_path):
-    _install(tmp_path, name="future", module="future_plugin", contract=2)
+    _install(tmp_path, name="future", module="future_plugin", contract=99)
     assert _attempt(tmp_path, "future") == {"code": "unsupported_contract"}
+
+
+def test_a_v2_mcp_plugin_loads_through_mcp_bridge(tmp_path):
+    package = tmp_path / "mcp_plugin"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "connector.py").write_text(_CONNECTOR, encoding="utf-8")
+    (package / "manifest.toml").write_text(
+        '[connector]\n'
+        "contract_version = 2\n"
+        'name = "mcpdemo"\n'
+        'version = "0.0.2"\n'
+        'source_type = "mcpdemo"\n'
+        'transport = "mcp"\n'
+        'mcp_protocol = "tarel.source-mcp.v1"\n'
+        'mcp_command = ["__python__", "-m", "mcp_plugin.server"]\n'
+        'mcp_transports = ["stdio", "streamable-http"]\n'
+        'entrypoint = "mcp_plugin.connector:create_connector"\n'
+        'extra = "mcpdemo"\n'
+        'capabilities = ["probe", "discover_catalog"]\n'
+        "dependencies = []\n"
+        'permissions = ["read"]\n',
+        encoding="utf-8",
+    )
+    info = tmp_path / "mcp_plugin-0.0.2.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: mcp_plugin\nVersion: 0.0.2\n",
+        encoding="utf-8",
+    )
+    (info / "entry_points.txt").write_text(
+        "[tarel.connectors]\nmcpdemo = mcp_plugin.connector:create_connector\n",
+        encoding="utf-8",
+    )
+    assert _attempt(tmp_path, "mcpdemo") == {"loaded": "tarel.connectors.mcp_bridge"}
 
 
 def test_a_plugin_asking_for_write_permission_is_refused(tmp_path):
