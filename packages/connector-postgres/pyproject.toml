@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tarel-connector-postgres"
-version = "0.0.1"
+version = "0.0.2"
 description = "Read-only PostgreSQL metadata connector for TAREL."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,9 @@ binary = ["psycopg-binary==3.3.9"]
 Homepage = "https://github.com/mpsgitai/tarel-hub"
 Repository = "https://github.com/mpsgitai/tarel-hub"
 Issues = "https://github.com/mpsgitai/tarel-hub/issues"
+
+[project.scripts]
+tarel-mcp-postgres = "tarel_connector_postgres.server:main"
 
 [project.entry-points."tarel.connectors"]
 postgres = "tarel_connector_postgres.connector:create_connector"

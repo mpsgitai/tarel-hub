@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tarel-connector-mysql"
-version = "0.0.1"
+version = "0.0.2"
 description = "Read-only MySQL and MariaDB metadata connector for TAREL."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,9 @@ dependencies = [
 Homepage = "https://github.com/mpsgitai/tarel-hub"
 Repository = "https://github.com/mpsgitai/tarel-hub"
 Issues = "https://github.com/mpsgitai/tarel-hub/issues"
+
+[project.scripts]
+tarel-mcp-mysql = "tarel_connector_mysql.server:main"
 
 [project.entry-points."tarel.connectors"]
 mysql = "tarel_connector_mysql.connector:create_connector"

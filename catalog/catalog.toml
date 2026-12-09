@@ -14,8 +14,8 @@ package = "tarel-connector-oracle"
 import_name = "tarel_connector_oracle"
 path = "packages/connector-oracle"
 entry_point = { group = "tarel.connectors", name = "oracle" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["oracledb>=26.1,<27"]
 native_requirements = []
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
@@ -30,7 +30,7 @@ status = "builtin"
 package = "tarel"
 import_name = "tarel.connectors.sqlserver"
 entry_point = { group = "built into the host", name = "sqlserver" }
-host_contract = "connector.v1"
+host_contract = "connector.v2-mcp"
 host_versions = "part of the host"
 dependencies = ["pymssql>=2.3,<3"]
 native_requirements = ["FreeTDS, OpenSSL and Kerberos are bundled inside the pymssql wheel"]
@@ -96,8 +96,8 @@ package = "tarel-connector-duckdb"
 import_name = "tarel_connector_duckdb"
 path = "packages/connector-duckdb"
 entry_point = { group = "tarel.connectors", name = "duckdb" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["duckdb==2.0.0"]
 native_requirements = ["Provided by separately installed driver wheel"]
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
@@ -113,8 +113,8 @@ package = "tarel-connector-postgres"
 import_name = "tarel_connector_postgres"
 path = "packages/connector-postgres"
 entry_point = { group = "tarel.connectors", name = "postgres" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["psycopg==3.3.9"]
 native_requirements = ["System libpq, or optional [binary] extra (psycopg-binary)"]
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
@@ -130,8 +130,8 @@ package = "tarel-connector-mysql"
 import_name = "tarel_connector_mysql"
 path = "packages/connector-mysql"
 entry_point = { group = "tarel.connectors", name = "mysql" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["PyMySQL==1.2.4"]
 native_requirements = []
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
@@ -147,8 +147,8 @@ package = "tarel-connector-clickhouse"
 import_name = "tarel_connector_clickhouse"
 path = "packages/connector-clickhouse"
 entry_point = { group = "tarel.connectors", name = "clickhouse" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["clickhouse-connect==1.13.0"]
 native_requirements = ["Optional C extensions inside the clickhouse-connect wheel"]
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
@@ -164,8 +164,8 @@ package = "tarel-connector-mongodb"
 import_name = "tarel_connector_mongodb"
 path = "packages/connector-mongodb"
 entry_point = { group = "tarel.connectors", name = "mongodb" }
-host_contract = "connector.v1"
-host_versions = "tarel>=0.0.3,<0.1"
+host_contract = "connector.v2-mcp"
+host_versions = "tarel>=0.0.6,<0.1"
 dependencies = ["pymongo==4.19.0"]
 native_requirements = ["Provided by separately installed driver wheel"]
 license = "MIT (adapter); driver license: see package THIRD_PARTY_NOTICES.md"
